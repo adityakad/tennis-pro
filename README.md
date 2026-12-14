@@ -2,7 +2,7 @@
 
 ATP and WTA rankings, player profiles, match results and head-to-head records, built on real tour data.
 
-**Live:** https://tennis-pro.onrender.com · **API docs:** https://tennis-pro-api.onrender.com/swagger
+**Live:** https://tennis-pro-vluk.onrender.com · **API docs:** https://tennis-pro-api.onrender.com/swagger
 
 The app has two parts:
 - **API**: ASP.NET Core (.NET 10) with EF Core and SQLite, OpenAPI/Swagger, and 25 integration tests.
@@ -95,9 +95,9 @@ docker run -p 5232:8080 -e Cors__AllowedOrigins__0=http://localhost:5173 tennis-
 
 `render.yaml` is a Render Blueprint. Steps:
 1. In Render, choose **New → Blueprint** and pick this repo.
-2. Render creates the API (Docker) and the web app (static site). It generates the admin key and wires the API's address into the web build.
+2. Render creates the API (Docker) and the web app (static site). It generates the admin key.
 
-If Render gives the static site a URL other than `tennis-pro.onrender.com`, update `Cors__AllowedOrigins__0` on the API service.
+If your services get different URLs, update `Cors__AllowedOrigins__0` (the site's URL) and `VITE_API_URL` (the API's URL) in `render.yaml`.
 
 A few things to know about the free plan:
 - The API sleeps after 15 minutes idle, so the first request can take about 50 seconds. The web app shows a "waking up the server" notice when this happens.
