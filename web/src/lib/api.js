@@ -1,4 +1,4 @@
-// Render's blueprint passes a bare host ("tennis-pro-api.onrender.com"); local dev passes a full URL.
+// Full URL of the API, e.g. https://tennis-pro-api.onrender.com. A bare host gets https:// added.
 const RAW = (import.meta.env.VITE_API_URL || "http://localhost:5232").replace(/\/$/, "");
 const BASE = /^https?:\/\//.test(RAW) ? RAW : `https://${RAW}`;
 
