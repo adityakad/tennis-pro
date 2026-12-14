@@ -1,0 +1,37 @@
+# Render Blueprint: New > Blueprint, pick this repo, and both services are created.
+services:
+  - type: web
+    name: tennis-pro-api
+    runtime: docker
+    plan: free
+    rootDir: api/TennisPro.Api
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      # Must match the static site's URL. Change it if Render gives the site a different name.
+      - key: Cors__AllowedOrigins__0
+        value: https://tennis-pro.onrender.com
+      # Leave empty to make the API read-only. Set a value to enable POST/PUT/DELETE.
+      - key: Admin__ApiKey
+        generateValue: true
+
+  - type: web
+    name: tennis-pro
+    runtime: static
+    rootDir: web
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_URL
+        fromService:
+          type: web
+          name: tennis-pro-api
+          property: host
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    headers:
+      - path: /assets/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable

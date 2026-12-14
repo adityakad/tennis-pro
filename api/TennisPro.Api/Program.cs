@@ -40,7 +40,8 @@ var origins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string
 builder.Services.AddCors(o => o.AddDefaultPolicy(p => p.WithOrigins(origins).AllowAnyHeader().AllowAnyMethod()));
 
 builder.Services.AddOutputCache(o =>
-    o.AddPolicy("tennis", p => p.Expire(TimeSpan.FromMinutes(5)).Tag("tennis").SetVaryByQuery("*")));
+    // Locking off: one cancelled request must not fail other identical requests waiting on it
+    o.AddPolicy("tennis", p => p.Expire(TimeSpan.FromMinutes(5)).Tag("tennis").SetVaryByQuery("*").SetLocking(false)));
 
 builder.Services.AddRateLimiter(o =>
 {
@@ -69,6 +70,20 @@ using (var scope = app.Services.CreateScope())
 }
 
 app.UseForwardedHeaders();
+
+// A client that disconnects mid-request isn't a server error: answer 499 and move on
+app.Use(async (ctx, next) =>
+{
+    try
+    {
+        await next();
+    }
+    catch (OperationCanceledException) when (ctx.RequestAborted.IsCancellationRequested)
+    {
+        if (!ctx.Response.HasStarted) ctx.Response.StatusCode = 499;
+    }
+});
+
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.UseCors();
