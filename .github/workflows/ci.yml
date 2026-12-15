@@ -1,12 +1,19 @@
-name: CI
+name: CI/CD
+
+# test ──▶ build image ──▶ smoke test ──▶ publish ──▶ Render deploys
+# Render waits for every check here to pass (autoDeployTrigger in render.yaml).
 
 on:
   push:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   api:
+    name: API tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -14,10 +21,9 @@ jobs:
         with:
           dotnet-version: 10.0.x
       - run: dotnet test api/TennisPro.Api.Tests --nologo
-      - name: Docker image builds
-        run: docker build -t tennis-pro-api api/TennisPro.Api
 
   web:
+    name: Web lint and build
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -32,3 +38,36 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run build
+
+  image:
+    name: API image
+    needs: [api, web]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/${{ github.repository_owner }}/tennis-pro-api
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build
+        run: |
+          docker build \
+            --label org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }} \
+            --label org.opencontainers.image.revision=${{ github.sha }} \
+            -t "$IMAGE:${{ github.sha }}" api/TennisPro.Api
+
+      - name: Smoke test
+        run: bash scripts/smoke-test.sh "$IMAGE:${{ github.sha }}"
+
+      # Pull requests stop here. Only main publishes, and only the image tested above.
+      - name: Publish
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker tag "$IMAGE:${{ github.sha }}" "$IMAGE:latest"
+          docker push "$IMAGE:${{ github.sha }}"
+          docker push "$IMAGE:latest"

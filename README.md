@@ -91,6 +91,26 @@ docker build -t tennis-pro-api api/TennisPro.Api
 docker run -p 5232:8080 -e Cors__AllowedOrigins__0=http://localhost:5173 tennis-pro-api
 ```
 
+## Pipeline
+
+Every push to `main` goes through GitHub Actions (`.github/workflows/ci.yml`):
+
+1. **Test:** the API integration tests, and the web lint and build.
+2. **Build:** the API's Docker image, only if step 1 passes.
+3. **Smoke test:** `scripts/smoke-test.sh` starts that image and checks its health, seeded data, docs, locked-down writes and non-root user.
+4. **Publish:** the tested image goes to GitHub Container Registry, tagged with the commit SHA and `latest`.
+5. **Deploy:** Render deploys only after every check passes (`autoDeployTrigger: checksPass`). It builds from the same commit and Dockerfile rather than pulling the published image.
+
+Pull requests run steps 1 to 3. The pipeline stores no SSH keys or deploy secrets.
+
+To run an earlier version locally, use its commit SHA as the tag:
+
+```bash
+docker run -p 5232:8080 ghcr.io/adityakad/tennis-pro-api:<commit-sha>
+```
+
+To roll back the live site, use **Rollback** on an earlier deploy in Render.
+
 ## Deploy
 
 `render.yaml` is a Render Blueprint. Steps:
