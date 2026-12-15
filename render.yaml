@@ -7,6 +7,7 @@ services:
     rootDir: api/TennisPro.Api
     dockerfilePath: ./Dockerfile
     healthCheckPath: /health
+    autoDeployTrigger: checksPass # wait for GitHub Actions
     envVars:
       # Must match the static site's public URL exactly.
       - key: Cors__AllowedOrigins__0
@@ -21,6 +22,7 @@ services:
     rootDir: web
     buildCommand: npm ci && npm run build
     staticPublishPath: dist
+    autoDeployTrigger: checksPass # wait for GitHub Actions
     envVars:
       # The API's public URL. (fromService "host" gives the private hostname, which browsers can't reach.)
       - key: VITE_API_URL
