@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { api } from "../lib/api";
+import { paths } from "../lib/paths";
 import { useApi } from "../lib/useApi";
 import { formatDate, formatNumber, HAND, SURFACES } from "../lib/format";
 import { Avatar, Country, Form, MatchRow, Pager, Segmented, Status, Surface, TourBadge } from "../components/ui";
@@ -27,10 +27,7 @@ function SurfaceBars({ records }) {
 function PlayerMatches({ id }) {
   const [surface, setSurface] = useState("");
   const [page, setPage] = useState(1);
-  const { data, error, loading, slow } = useApi(
-    (signal) => api.playerMatches(id, { surface, page, pageSize: 15 }, { signal }),
-    [id, surface, page]
-  );
+  const { data, error, loading, slow } = useApi(paths.playerMatches(id, { surface, page }));
 
   return (
     <section className="card">
@@ -59,7 +56,7 @@ function PlayerMatches({ id }) {
 
 export default function Player() {
   const { id } = useParams();
-  const { data: p, error, loading, slow } = useApi((signal) => api.player(id, { signal }), [id]);
+  const { data: p, error, loading, slow } = useApi(paths.player(id));
 
   return (
     <Status loading={loading} slow={slow} error={error} rows={4}>

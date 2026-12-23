@@ -1,5 +1,5 @@
 import { useSearchParams } from "react-router-dom";
-import { api } from "../lib/api";
+import { paths } from "../lib/paths";
 import { useApi } from "../lib/useApi";
 import { ROUND_LABELS, SURFACES } from "../lib/format";
 import { MatchRow, Pager, Segmented, Status } from "../components/ui";
@@ -19,10 +19,7 @@ export default function Matches() {
     setParams(Object.fromEntries(Object.entries(merged).filter(([k, v]) => v !== "" && !(k === "page" && v === 1))));
   }
 
-  const { data, error, loading, slow } = useApi(
-    (signal) => api.matches({ ...q, pageSize: 25 }, { signal }),
-    [q.tour, q.surface, q.round, q.tournament, q.page]
-  );
+  const { data, error, loading, slow } = useApi(paths.matches(q));
 
   return (
     <>

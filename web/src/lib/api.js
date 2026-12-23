@@ -1,6 +1,13 @@
+import { noteAnswer, noteAsk, noteGaveUp } from "./server";
+
 // Full URL of the API, e.g. https://tennis-pro-api.onrender.com. A bare host gets https:// added.
 const RAW = (import.meta.env.VITE_API_URL || "http://localhost:5232").replace(/\/$/, "");
 const BASE = /^https?:\/\//.test(RAW) ? RAW : `https://${RAW}`;
+
+// A sleeping server can refuse a few requests while it starts, so keep asking for this long.
+const PATIENCE = 75_000;
+const PAUSE = 3_000;
+const STARTING = [0, 502, 503, 504];
 
 export class ApiError extends Error {
   constructor(status, title, detail) {
@@ -10,19 +17,13 @@ export class ApiError extends Error {
   }
 }
 
-/** GET a JSON resource from the API. `params` with empty values are dropped. */
-export async function get(path, params = {}, { signal } = {}) {
-  const url = new URL(BASE + path);
-  Object.entries(params).forEach(([k, v]) => {
-    if (v !== undefined && v !== null && v !== "") url.searchParams.set(k, v);
-  });
-
+async function ask(path, signal) {
   let res;
   try {
-    res = await fetch(url, { signal, headers: { Accept: "application/json" } });
+    res = await fetch(BASE + path, { signal, headers: { Accept: "application/json" } });
   } catch (err) {
     if (err.name === "AbortError") throw err;
-    throw new ApiError(0, "Can't reach the API", "The server might be starting up or offline. Try again in a moment.");
+    throw new ApiError(0, "Can't reach the API", "The server might be offline. Try again in a moment.");
   }
 
   if (!res.ok) {
@@ -34,14 +35,32 @@ export async function get(path, params = {}, { signal } = {}) {
   return res.json();
 }
 
-export const api = {
-  meta: (o) => get("/api/meta", {}, o),
-  players: (q, o) => get("/api/players", q, o),
-  player: (id, o) => get(`/api/players/${encodeURIComponent(id)}`, {}, o),
-  playerMatches: (id, q, o) => get(`/api/players/${encodeURIComponent(id)}/matches`, q, o),
-  matches: (q, o) => get("/api/matches", q, o),
-  tournaments: (q, o) => get("/api/tournaments", q, o),
-  headToHead: (p1, p2, o) => get("/api/head-to-head", { player1: p1, player2: p2 }, o),
-};
+const wait = (ms, signal) => new Promise((resolve, reject) => {
+  const stop = () => { clearTimeout(t); reject(signal.reason); };
+  const t = setTimeout(() => { signal?.removeEventListener("abort", stop); resolve(); }, ms);
+  signal?.addEventListener("abort", stop, { once: true });
+});
+
+/** GET a JSON resource from the API, waiting for the server to start if it is asleep. */
+export async function get(path, { signal } = {}) {
+  const started = Date.now();
+  const settle = noteAsk();
+  try {
+    for (;;) {
+      try {
+        const data = await ask(path, signal);
+        noteAnswer();
+        return data;
+      } catch (err) {
+        if (err.name === "AbortError") throw err;
+        if (!STARTING.includes(err.status)) { noteAnswer(); throw err; }
+        if (!navigator.onLine || Date.now() - started > PATIENCE) { noteGaveUp(); throw err; }
+        await wait(PAUSE, signal);
+      }
+    }
+  } finally {
+    settle();
+  }
+}
 
 export const API_DOCS_URL = `${BASE}/swagger`;

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { api } from "../lib/api";
+import { paths } from "../lib/paths";
 import { useApi } from "../lib/useApi";
 import { formatNumber } from "../lib/format";
 import { Avatar, Country, Pager, Segmented, Status } from "../components/ui";
@@ -28,10 +28,7 @@ export default function Rankings() {
     setParams(clean);
   }
 
-  const { data, error, loading, slow } = useApi(
-    (signal) => api.players({ tour, page, pageSize: 25, search }, { signal }),
-    [tour, page, search]
-  );
+  const { data, error, loading, slow } = useApi(paths.rankings({ tour, page, search }));
 
   return (
     <>

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { api } from "../lib/api";
+import { paths } from "../lib/paths";
 import { useApi } from "../lib/useApi";
 import { formatDate, LEVEL_LABELS, SURFACES } from "../lib/format";
 import { Country, Segmented, Status, Surface, TourBadge } from "../components/ui";
@@ -9,7 +9,7 @@ export default function Tournaments() {
   const [tour, setTour] = useState("");
   const [surface, setSurface] = useState("");
   const [bigOnly, setBigOnly] = useState(false);
-  const { data, error, loading, slow } = useApi((signal) => api.tournaments({ tour, surface }, { signal }), [tour, surface]);
+  const { data, error, loading, slow } = useApi(paths.tournaments({ tour, surface }));
 
   const list = (data || []).filter((t) => !bigOnly || ["G", "M", "PM", "F"].includes(t.level));
 

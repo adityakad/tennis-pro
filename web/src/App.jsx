@@ -8,6 +8,7 @@ import Matches from "./pages/Matches";
 import Tournaments from "./pages/Tournaments";
 import HeadToHead from "./pages/HeadToHead";
 import NotFound from "./pages/NotFound";
+import ServerNote from "./components/ServerNote";
 
 const LINKS = [
   ["/rankings", "Rankings"],
@@ -78,6 +79,8 @@ export default function App() {
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
+
+      <ServerNote />
 
       <footer className="footer">
         <div className="wrap footer__inner">

@@ -45,9 +45,9 @@ export function Status({ loading, slow, error, children, rows = 3 }) {
     return (
       <div aria-busy="true">
         {slow && (
-          <div className="notice notice--info" role="status">
-            <strong>Waking up the server…</strong>
-            <p>The API runs on a free plan that sleeps when idle. The first request can take up to a minute.</p>
+          <div className="notice notice--info">
+            <strong>This one needs the live server</strong>
+            <p>It runs on a free plan and sleeps when nobody's around, so the first visit takes up to a minute.</p>
           </div>
         )}
         {Array.from({ length: rows }).map((_, i) => <div key={i} className="skeleton" />)}

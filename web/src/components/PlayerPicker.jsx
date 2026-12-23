@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { api } from "../lib/api";
+import { get } from "../lib/api";
+import { paths } from "../lib/paths";
 import { Avatar, Country } from "./ui";
 
 /** Search-as-you-type combobox for picking a player. */
@@ -15,7 +16,7 @@ export default function PlayerPicker({ label, value, onChange, tour }) {
     if (!open) return;
     const ctrl = new AbortController();
     const t = setTimeout(() => {
-      api.players({ search: query, tour, pageSize: 8 }, { signal: ctrl.signal })
+      get(paths.findPlayers({ search: query, tour }), { signal: ctrl.signal })
         .then((d) => { setResults(d.items); setActive(0); })
         .catch(() => {});
     }, 200);

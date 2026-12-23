@@ -1,11 +1,11 @@
 import { Link } from "react-router-dom";
-import { api } from "../lib/api";
+import { paths, RIVALRIES } from "../lib/paths";
 import { useApi } from "../lib/useApi";
 import { formatDate, formatNumber, LEVEL_LABELS } from "../lib/format";
 import { Avatar, Country, Status, Surface, TourBadge } from "../components/ui";
 
 function TopTen({ tour }) {
-  const { data, error, loading, slow } = useApi((signal) => api.players({ tour, pageSize: 10 }, { signal }), [tour]);
+  const { data, error, loading, slow } = useApi(paths.topTen(tour));
   return (
     <section className="card">
       <header className="card__head">
@@ -32,7 +32,7 @@ function TopTen({ tour }) {
 }
 
 function LatestChampions() {
-  const { data, error, loading, slow } = useApi((signal) => api.tournaments({}, { signal }), []);
+  const { data, error, loading, slow } = useApi(paths.tournaments({}));
   const big = (data || []).filter((t) => t.champion && ["G", "M", "PM", "F"].includes(t.level)).slice(0, 6);
 
   return (
@@ -60,8 +60,10 @@ function LatestChampions() {
   );
 }
 
+const [SINNER_ALCARAZ] = RIVALRIES;
+
 export default function Home() {
-  const meta = useApi((signal) => api.meta({ signal }), []);
+  const meta = useApi(paths.meta());
 
   return (
     <>
@@ -74,7 +76,7 @@ export default function Home() {
         </p>
         <div className="hero__actions">
           <Link to="/rankings" className="btn btn--primary">Browse rankings</Link>
-          <Link to="/h2h?p1=atp-206173&p2=atp-207989" className="btn">Sinner vs Alcaraz →</Link>
+          <Link to={`/h2h?p1=${SINNER_ALCARAZ.p1}&p2=${SINNER_ALCARAZ.p2}`} className="btn">{SINNER_ALCARAZ.label} →</Link>
         </div>
         {meta.data && (
           <dl className="stats">

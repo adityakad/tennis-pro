@@ -1,25 +1,11 @@
-import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { api } from "../lib/api";
+import { paths, RIVALRIES } from "../lib/paths";
 import { useApi } from "../lib/useApi";
 import PlayerPicker from "../components/PlayerPicker";
 import { Avatar, Country, MatchRow, Status, Surface } from "../components/ui";
 
-function usePlayer(id) {
-  const [player, setPlayer] = useState(null);
-  useEffect(() => {
-    if (!id) { setPlayer(null); return; }
-    if (player?.id === id) return;
-    const ctrl = new AbortController();
-    api.player(id, { signal: ctrl.signal }).then(setPlayer).catch(() => setPlayer(null));
-    return () => ctrl.abort();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id]);
-  return player;
-}
-
 function Result({ p1, p2 }) {
-  const { data, error, loading, slow } = useApi((signal) => api.headToHead(p1, p2, { signal }), [p1, p2]);
+  const { data, error, loading, slow } = useApi(paths.headToHead(p1, p2));
   return (
     <Status loading={loading} slow={slow} error={error} rows={3}>
       {data && (
@@ -69,8 +55,8 @@ export default function HeadToHead() {
   const [params, setParams] = useSearchParams();
   const p1Id = params.get("p1") || "";
   const p2Id = params.get("p2") || "";
-  const p1 = usePlayer(p1Id);
-  const p2 = usePlayer(p2Id);
+  const p1 = useApi(p1Id ? paths.player(p1Id) : null).data;
+  const p2 = useApi(p2Id ? paths.player(p2Id) : null).data;
 
   const set = (key) => (player) => {
     const next = { p1: p1Id, p2: p2Id, [key]: player.id };
@@ -98,9 +84,9 @@ export default function HeadToHead() {
       {(!p1Id || !p2Id) && (
         <div className="suggestions">
           <span className="muted small">Try:</span>
-          <Link className="chip" to="/h2h?p1=atp-206173&p2=atp-207989">Sinner vs Alcaraz</Link>
-          <Link className="chip" to="/h2h?p1=wta-214544&p2=wta-216347">Sabalenka vs Swiatek</Link>
-          <Link className="chip" to="/h2h?p1=atp-100644&p2=atp-104925">Zverev vs Djokovic</Link>
+          {RIVALRIES.map((r) => (
+            <Link key={r.label} className="chip" to={`/h2h?p1=${r.p1}&p2=${r.p2}`}>{r.label}</Link>
+          ))}
         </div>
       )}
     </>
