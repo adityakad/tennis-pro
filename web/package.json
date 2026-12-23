@@ -8,6 +8,7 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
+    "check:rally": "node scripts/check-rally.mjs",
     "save": "node scripts/save-results.mjs"
   },
   "dependencies": {

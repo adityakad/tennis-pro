@@ -6,7 +6,7 @@ ATP and WTA rankings, player profiles, match results and head-to-head records, b
 
 The app has two parts:
 - **API**: ASP.NET Core (.NET 10) with EF Core and SQLite, OpenAPI/Swagger, and 25 integration tests.
-- **Web**: React 19 and Vite, with light and dark themes, deep-linkable filters, and a responsive layout.
+- **Web**: React 19, Vite and three.js. The whole site is a tennis court, and the home page is a 3D stadium with a playable game.
 
 Both run on Render's free plan from a single Blueprint.
 
@@ -22,6 +22,14 @@ Both run on Render's free plan from a single Blueprint.
 ```
 
 ## What's in it
+
+- **The stadium** (home page): one 3D scene that follows you down the page.
+  - *Two tours, net to net:* the men's and women's top tens as towers of ranking points, facing each other across the net.
+  - *Rivalries:* every meeting is a shot over the net, bouncing the way that surface makes a ball bounce.
+  - *The four Grand Slams:* the court changes surface under you, from clay to a floodlit night session to grass.
+  - *Take the racket:* climb the real top ten, from No. 10 to No. 1. Winners get a slow-motion line-call replay.
+- **Pick your court:** clay, hard or grass recolours the whole site.
+- **For everyone:** three.js loads only after the page is ready. Without 3D you get a painted court, and with reduced motion you get still pictures.
 
 - **Data:**
   - Top 200 players per tour (rankings as of 8 June 2026).
@@ -81,6 +89,7 @@ Run the tests:
 
 ```bash
 dotnet test api/TennisPro.Api.Tests
+cd web && npm run lint && npm run check:rally
 ```
 
 The tests start the real app with `WebApplicationFactory`, each suite on its own temporary SQLite database seeded from the real data.
@@ -96,7 +105,7 @@ docker run -p 5232:8080 -e Cors__AllowedOrigins__0=http://localhost:5173 tennis-
 
 Every push to `main` goes through GitHub Actions (`.github/workflows/ci.yml`):
 
-1. **Test:** the API integration tests, and the web lint and build.
+1. **Test:** the API integration tests, and the web lint, build and a check of the game's ball physics.
 2. **Build:** the API's Docker image, only if step 1 passes.
 3. **Smoke test:** `scripts/smoke-test.sh` starts that image and checks its health, seeded data, docs, locked-down writes and non-root user. It also fails if the site's saved results no longer match what the API returns.
 4. **Publish:** the tested image goes to GitHub Container Registry, tagged with the commit SHA and `latest`.

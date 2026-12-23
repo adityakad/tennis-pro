@@ -2,7 +2,7 @@ import { useSearchParams } from "react-router-dom";
 import { paths } from "../lib/paths";
 import { useApi } from "../lib/useApi";
 import { ROUND_LABELS, SURFACES } from "../lib/format";
-import { MatchRow, Pager, Segmented, Status } from "../components/ui";
+import { FitText, MatchBoard, Pager, Segmented, Status } from "../components/ui";
 
 export default function Matches() {
   const [params, setParams] = useSearchParams();
@@ -24,10 +24,11 @@ export default function Matches() {
   return (
     <>
       <header className="page-head">
-        <h1>{q.tournament || "Matches"}</h1>
-        <p className="muted">
-          {q.tournament ? "Every match between top-200 players at this event." : "Results between top-200 players, newest first."}
-          {q.tournament && <> <button className="link-btn" onClick={() => update({ tournament: "" })}>Clear tournament ×</button></>}
+        <h1><FitText max={190}>{q.tournament || "Matches"}</FitText></h1>
+        <p>
+          {data && <strong>{data.total.toLocaleString("en-GB")} {data.total === 1 ? "match" : "matches"}. </strong>}
+          {q.tournament ? "Everything between top-200 players at this event, newest first." : "Every result between top-200 players, newest first."}
+          {q.tournament && <> <button className="link-btn" onClick={() => update({ tournament: "" })}>Show every tournament</button></>}
         </p>
       </header>
 
@@ -41,15 +42,10 @@ export default function Matches() {
       </div>
 
       <Status loading={loading} slow={slow} error={error} rows={10}>
-        {data && (
-          <p className="muted small">{data.total.toLocaleString("en-GB")} matches</p>
-        )}
         {data?.items.length === 0 ? (
           <p className="empty">No matches for these filters.</p>
         ) : (
-          <ul className="matches card">
-            {data?.items.map((m) => <MatchRow key={m.id} match={m} />)}
-          </ul>
+          <ul className="scores">{data?.items.map((m) => <MatchBoard key={m.id} match={m} />)}</ul>
         )}
         <Pager page={q.page} totalPages={data?.totalPages} onPage={(page) => update({ page })} />
       </Status>

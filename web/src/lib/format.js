@@ -32,7 +32,9 @@ export function formatDate(iso, opts = { day: "numeric", month: "short", year: "
 
 export const formatNumber = (n) => (n ?? 0).toLocaleString("en-GB");
 
-export function initials(name = "") {
-  const parts = name.trim().split(/\s+/);
-  return ((parts[0]?.[0] || "") + (parts.at(-1)?.[0] || "")).toUpperCase();
+/** "Felix Auger Aliassime" -> ["Felix", "Auger Aliassime"] */
+export function splitName(name = "") {
+  const [first, ...rest] = name.trim().split(/\s+/);
+  return rest.length ? [first, rest.join(" ")] : ["", first];
 }
+export const surname = (name) => splitName(name)[1];

@@ -2,8 +2,8 @@ import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { paths } from "../lib/paths";
 import { useApi } from "../lib/useApi";
-import { formatNumber } from "../lib/format";
-import { Avatar, Country, Pager, Segmented, Status } from "../components/ui";
+import { formatNumber, splitName } from "../lib/format";
+import { Country, FitText, Pager, Segmented, Status } from "../components/ui";
 
 export default function Rankings() {
   const [params, setParams] = useSearchParams();
@@ -29,62 +29,47 @@ export default function Rankings() {
   }
 
   const { data, error, loading, slow } = useApi(paths.rankings({ tour, page, search }));
+  const most = useApi(paths.topTen(tour)).data?.items[0]?.points || 1;
 
   return (
     <>
       <header className="page-head">
-        <h1>Rankings</h1>
-        <p className="muted">Singles rankings, top 200 per tour.</p>
+        <h1><FitText max={190}>Rankings</FitText></h1>
+        <p>The top 200 on each tour. The wider the name, the more points behind it.</p>
       </header>
 
       <div className="toolbar">
-        <Segmented label="Tour" value={tour} options={["ATP", "WTA"]} onChange={(t) => update({ tour: t, page: 1 })} />
-        <input
-          type="search"
-          className="input"
-          placeholder="Search players…"
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          aria-label="Search players"
-        />
+        <Segmented label="Tour" value={tour} options={[{ value: "ATP", label: "ATP men" }, { value: "WTA", label: "WTA women" }]} onChange={(t) => update({ tour: t, page: 1 })} />
+        <input type="search" className="input" placeholder="Search players" value={input} onChange={(e) => setInput(e.target.value)} aria-label="Search players" />
       </div>
 
-      <Status loading={loading} slow={slow} error={error} rows={8}>
+      <Status loading={loading} slow={slow} error={error} rows={10}>
         {data && data.items.length === 0 ? (
           <p className="empty">No players match “{search}”.</p>
         ) : (
-          <div className="table-wrap">
-            <table className="table">
-              <thead>
-                <tr>
-                  <th className="num">Rank</th>
-                  <th>Player</th>
-                  <th className="hide-sm">Country</th>
-                  <th className="num hide-sm">Age</th>
-                  <th className="num">Points</th>
-                </tr>
-              </thead>
-              <tbody>
-                {data?.items.map((p) => (
-                  <tr key={p.id}>
-                    <td className="num rank">{p.rank}</td>
+          <table className="ladder">
+            <thead>
+              <tr><th>Rank</th><th>Player</th><th className="hide-sm">Age</th><th>Points</th></tr>
+            </thead>
+            <tbody key={`${tour}${page}${search}`}>
+              {data?.items.map((p, i) => {
+                const [first, last] = splitName(p.name);
+                return (
+                  <tr key={p.id} className={p.rank <= 3 ? "ladder__top" : ""} style={{ "--i": i, "--share": p.points / most }}>
+                    <td className="ladder__rank">{p.rank}</td>
                     <td>
-                      <Link to={`/players/${p.id}`} className="player-cell">
-                        <Avatar name={p.name} tour={p.tour} size="sm" />
-                        <span className="player-cell__name">
-                          {p.name}
-                          <span className="only-sm"><Country code={p.country} /></span>
-                        </span>
+                      <Link to={`/players/${p.id}`} className="ladder__name" style={{ "--wide": `${58 + Math.sqrt(p.points / most) * 72}%` }}>
+                        <small>{first} <Country code={p.country} /></small>
+                        <strong>{last}</strong>
                       </Link>
                     </td>
-                    <td className="hide-sm"><Country code={p.country} /></td>
-                    <td className="num hide-sm">{p.age ?? "—"}</td>
-                    <td className="num strong">{formatNumber(p.points)}</td>
+                    <td className="hide-sm">{p.age ?? "n/a"}</td>
+                    <td className="ladder__points">{formatNumber(p.points)}</td>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                );
+              })}
+            </tbody>
+          </table>
         )}
         <Pager page={page} totalPages={data?.totalPages} onPage={(p) => update({ page: p })} />
       </Status>

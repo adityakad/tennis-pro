@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { get } from "../lib/api";
 import { paths } from "../lib/paths";
-import { Avatar, Country } from "./ui";
+import { Country } from "./ui";
 
 /** Search-as-you-type combobox for picking a player. */
 export default function PlayerPicker({ label, value, onChange, tour }) {
@@ -47,10 +47,9 @@ export default function PlayerPicker({ label, value, onChange, tour }) {
       <span className="picker__label">{label}</span>
       {value && !open ? (
         <button className="picker__chosen" onClick={() => setOpen(true)}>
-          <Avatar name={value.name} tour={value.tour} size="sm" />
           <span>{value.name}</span>
           <Country code={value.country} />
-          <span className="muted small">change</span>
+          <small>Change</small>
         </button>
       ) : (
         <input
@@ -60,7 +59,7 @@ export default function PlayerPicker({ label, value, onChange, tour }) {
           aria-expanded={open}
           aria-controls={listId}
           aria-label={label}
-          placeholder="Type a player's name…"
+          placeholder="Type a player's name"
           value={query}
           autoFocus={open && !!value}
           onFocus={() => setOpen(true)}
@@ -79,10 +78,9 @@ export default function PlayerPicker({ label, value, onChange, tour }) {
               onPointerDown={(e) => { e.preventDefault(); choose(p); }}
               onMouseEnter={() => setActive(i)}
             >
-              <Avatar name={p.name} tour={p.tour} size="sm" />
               <span>{p.name}</span>
               <Country code={p.country} />
-              <span className="muted small">#{p.rank} {p.tour}</span>
+              <small>No. {p.rank} {p.tour}</small>
             </li>
           ))}
         </ul>
