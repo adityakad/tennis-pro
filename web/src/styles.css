@@ -344,7 +344,14 @@ button { font: inherit; color: inherit; }
 .table .rank { font-weight: 800; color: var(--muted); width: 70px; }
 .player-cell { display: inline-flex; align-items: center; gap: 0.7rem; font-weight: 600; }
 .player-cell:hover { color: var(--link); }
-@media (max-width: 600px) { .hide-sm { display: none; } .table td, .table th { padding: 0.65rem 0.6rem; } }
+.player-cell__name { display: grid; gap: 0.1rem; justify-items: start; }
+.only-sm { display: none; }
+@media (max-width: 600px) {
+  .hide-sm { display: none; }
+  .only-sm { display: block; }
+  .table td, .table th { padding: 0.65rem 0.5rem; }
+  .table .rank { width: auto; }
+}
 
 /* --- Matches ----------------------------------------------------------- */
 .matches.card { padding: 0.25rem 1.25rem; }

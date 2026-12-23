@@ -59,7 +59,7 @@ export default function Rankings() {
                 <tr>
                   <th className="num">Rank</th>
                   <th>Player</th>
-                  <th>Country</th>
+                  <th className="hide-sm">Country</th>
                   <th className="num hide-sm">Age</th>
                   <th className="num">Points</th>
                 </tr>
@@ -71,10 +71,13 @@ export default function Rankings() {
                     <td>
                       <Link to={`/players/${p.id}`} className="player-cell">
                         <Avatar name={p.name} tour={p.tour} size="sm" />
-                        {p.name}
+                        <span className="player-cell__name">
+                          {p.name}
+                          <span className="only-sm"><Country code={p.country} /></span>
+                        </span>
                       </Link>
                     </td>
-                    <td><Country code={p.country} /></td>
+                    <td className="hide-sm"><Country code={p.country} /></td>
                     <td className="num hide-sm">{p.age ?? "—"}</td>
                     <td className="num strong">{formatNumber(p.points)}</td>
                   </tr>
